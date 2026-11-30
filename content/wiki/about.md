@@ -13,7 +13,7 @@ Your Markdown files are the source of truth. The browser presents the finished p
 - `library/content.tcl` reads the notebook and journal directories.
 - `library/http.tcl` mounts `web-static-wiki` and `web-static-blog` on a `tpathexp` router.
 - `library/server.tcl` starts a single local `twebserver` worker.
-- `assets/` contains the host templates and stylesheet.
+- `templates/` contains the host layouts and `assets/` contains the stylesheet.
 - `content/` contains the Markdown, read afresh at startup.
 
 The local preview needs no database, cloud setup, or account.

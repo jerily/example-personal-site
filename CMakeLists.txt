@@ -5,7 +5,7 @@ project(example-personal-site VERSION 0.2.2 LANGUAGES NONE)
 set(PACKAGE_DIR "lib/example-personal-site${PROJECT_VERSION}")
 install(FILES pkgIndex.tcl main.tcl usage.txt readme.md LICENSE DESTINATION "${PACKAGE_DIR}")
 install(PROGRAMS start.sh DESTINATION "${PACKAGE_DIR}")
-install(DIRECTORY library assets content DESTINATION "${PACKAGE_DIR}")
+install(DIRECTORY templates library assets content DESTINATION "${PACKAGE_DIR}")
 install(PROGRAMS bin/example-personal-site DESTINATION bin)
 
 include(CTest)

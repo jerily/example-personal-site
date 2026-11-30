@@ -71,7 +71,7 @@ proc ::personal_site::router {content} {
 
     set templates {}
     foreach filename {page.html.jinja home.html.jinja} {
-        dict set templates $filename [read_text [file join $root assets $filename]]
+        dict set templates $filename [read_text [file join $root templates $filename]]
     }
 
     set collections [stores $content]

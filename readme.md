@@ -43,8 +43,8 @@ another root. The `wiki/`, `blog/`, and `images/` subdirectories must exist, eve
 
 ## Make it yours
 
-Alex Rivers is a fictional sample profile. Edit `assets/page.html.jinja` for your
-name, monogram and shared navigation; `assets/home.html.jinja` for your
+Alex Rivers is a fictional sample profile. Edit `templates/page.html.jinja` for your
+name, monogram and shared navigation; `templates/home.html.jinja` for your
 introduction; and `assets/site.css` for colors, spacing and typography.
 
 Write notebook pages in `content/wiki/`, for example `about.md`. Add journal
@@ -89,7 +89,8 @@ No AWS settings are needed for local images.
 | `library/content.tcl` | Create notebook and journal directory stores |
 | `library/http.tcl` | Mount packages, render the homepage, and serve CSS |
 | `library/server.tcl` | CLI options and one local HTTP worker |
-| `assets/` | Shared layout, homepage, and responsive CSS |
+| `templates/` | Shared layout and homepage |
+| `assets/` | Responsive CSS |
 | `content/wiki/`, `content/blog/` | Markdown source |
 | `start.sh` | File-based ttrek start script |
 | `bin/example-personal-site` | Source/installed launcher |
@@ -97,7 +98,7 @@ No AWS settings are needed for local images.
 Startup validates the content and templates before listening. The worker creates
 its own stores and router, mounts the wiki at `/wiki` and the blog at `/blog`,
 and adds `/`, `/site.css`, and `/images/...`. The stores remain unchanged for that process;
-a restart reads the files again. Templates and CSS live in `assets/`; Tcl code
+a restart reads the files again. Templates live in `templates/` and CSS in `assets/`; Tcl code
 does not build HTML strings.
 
 
