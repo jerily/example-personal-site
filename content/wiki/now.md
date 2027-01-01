@@ -1,15 +1,15 @@
-# Now
+# What I’m working on
 
-A small snapshot of what is on the workbench. Unlike a journal entry, this page can change whenever the work does.
+**Winter project · The three bridges**
 
-## Building
+I’m collecting sixty seconds of sound under each bridge along the old canal. The distance between them is short enough that I can walk the whole route before breakfast.
 
-A personal site that starts with one command. A little Tcl handles routing and lifecycle; two independent packages take care of the notebook and journal.
+| Stop | Listen for | Next visit |
+| --- | --- | --- |
+| Mill Lane | A bicycle passing overhead | Stand closer to the brick arch |
+| The railway bridge | The pause after the last carriage | Catch the early train |
+| Lock Four | Water dropping into the lower pound | Return after rain |
 
-## Learning
+The short version of my kit list is a recorder, spare batteries and a pencil that writes on damp paper. The long version is [in my field notes](/wiki/field-kit).
 
-How to keep application boundaries clear. The host owns startup and routing. The mounted packages read Markdown and render the notebook and journal.
-
-## Practicing
-
-Writing useful comments: explain why each worker owns its content and router, rather than narrating every assignment.
+Back at the desk I’m trying to make [my log](/wiki/recording-log) answer one question quickly. Which places have I only recorded once?

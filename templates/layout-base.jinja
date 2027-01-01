@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Alex Rivers</title>
+  <meta name="description" content="Small Tcl tools, field notes and a developer’s journal by Alex Rivers.">
+  <link rel="icon" href="/notebook.svg">
+  <link rel="stylesheet" href="/style.css">
+  {% include "page-assets.jinja" %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="identity" href="/"><span class="monogram" aria-hidden="true">ar.</span>
+      <span>Alex Rivers<small>DEVELOPER &amp; FIELD RECORDER</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/blog">Journal</a><a href="/wiki">Notebook</a>
+      <a href="/wiki/now">Now</a><a class="nav-about" href="/wiki/about">About ↗</a>
+    </nav>
+  </header>
+  <main id="main">{% block body %}{% endblock %}</main>
+  <footer class="site-footer">
+    <span>Alex Rivers &nbsp; / &nbsp; A fictional developer’s notebook</span>
+    <a href="https://github.com/jerily/example-personal-site">Get the source ↗</a>
+  </footer>
+</body>
+</html>

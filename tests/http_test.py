@@ -1,112 +1,98 @@
-"""Exercise the launcher, read-only HTTP routes, and Markdown edits across restarts."""
-
-import os
+"""Exercise a staged installation with isolated data and a real HTTP listener."""
+from contextlib import contextmanager
 from pathlib import Path
-import signal
-import shutil
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-LAUNCHER = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "bin/example-personal-site"
 
 
-def fetch(url, method="GET", binary=False):
-    request = urllib.request.Request(url, method=method)
-    try:
-        with urllib.request.urlopen(request, timeout=3) as response:
-            body = response.read()
-            return response.status, body if binary else body.decode()
-    except urllib.error.HTTPError as error:
-        return error.code, error.read().decode()
+def install(work):
+    subprocess.run(["make", "install", f"PREFIX={work / 'stage'}"], cwd=ROOT, check=True)
+    return next((work / "stage/lib").iterdir())
 
 
-def start(content, port, log):
-    environment = dict(os.environ, TCLSH=sys.argv[1])
-    process = subprocess.Popen(
-        [str(LAUNCHER), "--port", str(port), "--content", str(content)],
-        cwd=content.parent, env=environment, stdout=log, stderr=log,
-    )
-    for _ in range(100):
-        if process.poll() is not None:
-            raise AssertionError("server exited during startup")
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+@contextmanager
+def serve(work, app, port, *args):
+    with tempfile.TemporaryFile(mode="w+") as log:
+        proc = subprocess.Popen(["tclsh9.1", app / "main.tcl", "--port", str(port), *args],
+                                cwd=work, stdout=log, stderr=log)
         try:
-            if fetch(f"http://localhost:{port}/")[0] == 200:
-                return process
-        except (OSError, urllib.error.URLError):
-            pass
-        time.sleep(0.05)
-    process.terminate()
-    process.wait(timeout=5)
-    raise AssertionError("server did not become ready")
-
-
-def stop(process):
-    process.send_signal(signal.SIGTERM)
-    process.wait(timeout=5)
+            for _ in range(150):
+                if proc.poll() is not None:
+                    raise RuntimeError("Site exited during startup")
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=.2):
+                        break
+                except OSError:
+                    time.sleep(.05)
+            else:
+                raise RuntimeError("Site did not start")
+            yield
+        except Exception:
+            log.seek(0)
+            print(log.read())
+            raise
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
 
 
 def main():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
-
+    port = free_port()
     base = f"http://localhost:{port}"
-    with tempfile.TemporaryDirectory() as folder:
-        content = Path(folder) / "content"
-        shutil.copytree(ROOT / "content", content)
-        image_bytes = bytes.fromhex("89504e470d0a1a0a00ff80")
-        (content / "images/photo.png").write_bytes(image_bytes)
-        (content / "wiki/nested").mkdir()
-        (content / "wiki/nested/image.md").write_text("# Image\n![Photo](photo.png)")
-        (content / "blog/2026-11-16-images.md").write_text("# Images\n![Photo](photo.png)")
-        with tempfile.TemporaryFile(mode="w+") as log:
-            try:
-                process = start(content, port, log)
-                try:
-                    assert "Fresh from the workbench" in fetch(base + "/")[1]
-                    for path in ("/wiki/about", "/blog/2026-11-07-small-tools",
-                                 "/wiki/_assets/style.css", "/blog/_assets/style.css", "/site.css"):
-                        assert fetch(base + path)[0] == 200, path
-                    for kind in ("wiki", "blog"):
-                        assert fetch(base + f"/{kind}/_new")[0] == 404
-                        assert fetch(base + f"/{kind}/_new", "POST")[0] == 405
-                    assert fetch(base + "/wiki/about", "HEAD") == (200, "")
-                    for path in ("/wiki/nested/image", "/blog/2026-11-16-images"):
-                        assert 'src="/images/photo.png"' in fetch(base + path)[1]
-                    assert fetch(base + "/images/photo.png", binary=True) == (200, image_bytes)
-                    assert fetch(base + "/images/photo.png", "HEAD", binary=True) == (200, b"")
-                    assert fetch(base + "/images/%2e%2e/secret.png")[0] == 400
-                    assert fetch(base + "/images/not-present.png")[0] == 404
-                    (content / "wiki/about.md").write_text("# A new title\nChanged in a file.\n")
-                    (content / "wiki/hello.md").write_text("# Hello\nA new note.\n")
-                    (content / "blog/2026-11-15-hello.md").write_text("# Hello journal\nA new post.\n")
-                    (content / "wiki/reading.md").unlink()
-                    assert "Changed in a file." not in fetch(base + "/wiki/about")[1]
-                finally:
-                    stop(process)
 
-                process = start(content, port, log)
-                try:
-                    assert "Changed in a file." in fetch(base + "/wiki/about")[1]
-                    assert "A new note." in fetch(base + "/wiki/hello")[1]
-                    assert "A new post." in fetch(base + "/blog/2026-11-15-hello")[1]
-                    assert "Hello journal" in fetch(base + "/")[1]
-                    assert fetch(base + "/wiki/reading")[0] == 404
-                    assert not list(Path(folder).rglob("*.sqlite3"))
-                finally:
-                    stop(process)
-            except Exception:
-                log.seek(0)
-                print(log.read(), file=sys.stderr)
-                raise
+    def fetch(path, status=200, method="GET"):
+        try:
+            response = urllib.request.urlopen(urllib.request.Request(base + path, method=method), timeout=5)
+        except urllib.error.HTTPError as error:
+            response = error
+        with response:
+            assert response.status == status, (path, response.status)
+            return response.read().decode()
 
-    print("HTTP smoke passed: read-only routes, Markdown edits, additions and deletions after restart.")
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory)
+        app = install(work)
+        note = app / "content/wiki/walk.md"
+        note.write_text("# A late walk\n\n<script>unsafe()</script>")
+        with serve(work, app, port):
+            home = fetch("/")
+            assert "A late walk" in home
+            assert home.index("second-visit") < home.index("the-pencil") < home.index("under-the-bridge")
+            assert "<script>unsafe()" not in fetch("/wiki/walk")
+            assert "dict incr" in fetch("/wiki/recording-log")
+            assert "Notebook" in fetch("/wiki") and "Journal" in fetch("/blog")
+            assert "/notebook.svg" in fetch("/wiki/about")
+            assert "<svg" in fetch("/notebook.svg") and ".desk-note" in fetch("/style.css")
+            assert "Revision history" not in fetch("/blog/2026-11-04-the-pencil")
+            assert not fetch("/wiki/now", method="HEAD")
+            for path in ("/user/login", "/user/register", "/wiki/_new", "/wiki/_edit/walk",
+                         "/blog/_new", "/blog/_edit/2026-11-04-the-pencil"):
+                fetch(path, 404)
+                fetch(path, 403 if path == "/wiki/_new" else 404, "POST")
+        note.write_text("# New heading\n\nSame address.")
+        with serve(work, app, port):
+            assert "New heading" in fetch("/") and "Same address." in fetch("/wiki/walk")
+        note.unlink()
+        for post in (app / "content/blog").glob("*.md"):
+            post.unlink()
+        with serve(work, app, port):
+            fetch("/wiki/walk", 404)
+            assert "New heading" not in fetch("/")
+            assert "No posts yet" in fetch("/")
+        assert not list(work.rglob("accounts.keys"))
+    print("Personal site passed publication, refresh, asset and read-only checks.")
 
 
 if __name__ == "__main__":
