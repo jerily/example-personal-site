@@ -1,0 +1,37 @@
+{% extends "layout-base.jinja" %}
+{% block body %}
+{% include "widgets.jinja" %}
+<section class="intro" aria-labelledby="intro-title">
+  <div>
+    <p class="eyebrow"><span class="status-dot"></span> Notes from the towpath</p>
+    <h1 id="intro-title">Small tools.<br>Long walks.<br><em>An open notebook.</em></h1>
+    <p class="intro-description">I’m Alex. I record the sounds of the canal near my house, then write little Tcl programs to make sense of the recordings. This is where I keep the stories and the code.</p>
+    <div class="intro-links">
+      <a class="button" href="/blog">Read the journal <span aria-hidden="true">↗</span></a>
+      <a href="/wiki/recording-log">Try the recording log →</a>
+    </div>
+  </div>
+  <aside class="desk-note" aria-labelledby="desk">
+    <span class="note-number">FIELD NOTES &nbsp; / &nbsp; 001</span>
+    <img class="desk-art" src="/notebook.svg" width="260" height="180" alt="">
+    <h2 id="desk">On the workbench</h2>
+    <p>A pocket recorder, a map of the locks and a script that knows where I left off.</p>
+    <a href="/wiki/now">What I’m working on →</a>
+  </aside>
+</section>
+<section class="journal-section" aria-labelledby="journal">
+  <div class="section-heading">
+    <div><p class="eyebrow">01 / The journal</p><h2 id="journal">Recent entries</h2></div>
+    <a href="/blog">All entries ↗</a>
+  </div>
+  {{ widget("posts") }}
+</section>
+<section class="notebook-section" aria-labelledby="notebook">
+  <div class="notebook-intro">
+    <p class="eyebrow">02 / The notebook</p><h2 id="notebook">Notes I reach for twice</h2>
+    <p>These are the instructions I want to find when I’m halfway out the door or halfway through a script.</p>
+    <a href="/wiki">Open the notebook ↗</a>
+  </div>
+  <div class="note-list">{{ widget("notes") }}</div>
+</section>
+{% endblock %}

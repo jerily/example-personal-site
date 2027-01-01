@@ -1,21 +1,13 @@
-# About this site
+# About Alex
 
-Welcome! This is a working personal-site example for Tcl programmers, developers, and engineers. Alex Rivers is a fictional profile: replace the name and introduction with your own.
+The first recording I kept was an accident. I had left the recorder running in my coat pocket on the walk home. Under the rustle of the lining I could hear a lock gate swing shut, the same low two-note sound I heard from my bedroom as a child.
 
-## Make yourself at home
+![A sprig beside the canal at sunset](/notebook.svg)
 
-Edit `content/wiki/about.md` in your text editor, save it, and restart the server. Add notebook pages under `content/wiki/` and dated journal entries under `content/blog/`.
+Now I walk the same mile of towpath in different weather. I write the time and place in a pocket notebook, then copy one line per recording into [a plain text log](/wiki/recording-log).
 
-Your Markdown files are the source of truth. The browser presents the finished pages; writing happens in your own editor.
+## How to read this site
 
-## Follow the code
+The [journal](/blog) tells the story in reverse order. The [notebook](/wiki) holds the bits I keep using. If you have five minutes, start with [a minute under the bridge](/blog/2026-11-01-under-the-bridge).
 
-- `library/content.tcl` reads the notebook and journal directories.
-- `library/http.tcl` mounts `web-static-wiki` and `web-static-blog` on a `tpathexp` router.
-- `library/server.tcl` starts a single local `twebserver` worker.
-- `templates/` contains the host layouts and `assets/` contains the stylesheet.
-- `content/` contains the Markdown, read afresh at startup.
-
-The local preview needs no database, cloud setup, or account.
-
-![A notebook and a growing personal website](notebook.svg)
+Alex Rivers is a fictional profile. You can make your own version of this [Tcl site](https://github.com/jerily/example-personal-site) with a text editor and a folder of Markdown files.

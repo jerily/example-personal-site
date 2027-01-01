@@ -1,0 +1,10 @@
+{
+  "format": "ttrek-web-app/1",
+  "mounts": [],
+  "routes": [{
+    "id": "home", "summary": "Read the latest journal entries and browse the notebook.",
+    "methods": ["GET"], "path": "/", "handler": ["::app::home"],
+    "operations": {"GET": "api/home.json"}
+  }],
+  "cdn": {"files": ["public/style.css", "public/notebook.svg"]}
+}
